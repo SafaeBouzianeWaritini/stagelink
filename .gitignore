@@ -1,0 +1,37 @@
+# ========================
+# Backend (Spring Boot / Maven / Eclipse)
+# ========================
+stagelink-backend/target/
+target/
+stagelink-backend/.classpath
+stagelink-backend/.project
+stagelink-backend/.settings/
+stagelink-backend/uploads/*
+!stagelink-backend/uploads/.gitkeep
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# ========================
+# Frontend (Angular / Node.js / VS Code)
+# ========================
+stagelink-frontend/node_modules/
+node_modules/
+stagelink-frontend/dist/
+dist/
+stagelink-frontend/.angular/
+.angular/
+stagelink-frontend/tmp/
+stagelink-frontend/.vscode/
+.vscode/
+
+# ========================
+# Général / OS / IDE
+# ========================
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
