@@ -1,0 +1,238 @@
+<!-- Bannière Hero -->
+<div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 rounded-2xl p-8 text-white mb-8 shadow-md">
+  <div class="max-w-3xl">
+    <span class="inline-block px-3 py-1 bg-white/15 rounded-full text-xs font-semibold tracking-wide uppercase mb-3">
+      Portail Stages & PFE
+    </span>
+    <h1 class="text-3xl sm:text-4xl font-bold leading-tight">
+      Trouvez le stage qui lance votre carrière d'ingénieur
+    </h1>
+    <p class="text-blue-100 mt-2 text-sm sm:text-base">
+      Explorez les offres vérifiées de nos entreprises partenaires, postulez en un clic avec votre CV PDF et suivez l'avancement en temps réel.
+    </p>
+  </div>
+</div>
+
+<!-- Onglets si connecté en tant qu'Étudiant -->
+@if (authService.userRole() === 'ROLE_ETUDIANT') {
+  <div class="flex gap-2 mb-6 border-b border-slate-200 pb-3">
+    <button (click)="activeTab = 'CATALOGUE'"
+            [class]="activeTab === 'CATALOGUE' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100'"
+            class="px-4 py-2 rounded-lg text-sm font-semibold transition">
+      🔍 Catalogue des Offres ({{ offres.length }})
+    </button>
+    <button (click)="activeTab = 'MES_CANDIDATURES'; loadMesCandidatures()"
+            [class]="activeTab === 'MES_CANDIDATURES' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100'"
+            class="px-4 py-2 rounded-lg text-sm font-semibold transition">
+      📄 Mes Candidatures ({{ mesCandidatures.length }})
+    </button>
+  </div>
+}
+
+<!-- VUE 1 : CATALOGUE DES OFFRES -->
+@if (activeTab === 'CATALOGUE') {
+  <!-- Barre de recherche multicritères -->
+  <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
+    <input type="text" [(ngModel)]="keyword" (keyup.enter)="loadOffres()"
+           placeholder="Mot-clé (Java, Angular, IA...)"
+           class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+
+    <input type="text" [(ngModel)]="ville" (keyup.enter)="loadOffres()"
+           placeholder="Ville (Fès, Rabat, Casablanca...)"
+           class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+
+    <select [(ngModel)]="typeStage" (change)="loadOffres()"
+            class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+      <option value="">Tous les types de stage</option>
+      <option value="PFE">Stage PFE</option>
+      <option value="PERFECTIONNEMENT">Perfectionnement</option>
+      <option value="INITIATION">Initiation</option>
+    </select>
+
+    <div class="flex gap-2">
+      <button (click)="loadOffres()"
+              class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2 px-4 rounded-lg transition">
+        Rechercher
+      </button>
+      <button (click)="resetFilters()"
+              class="px-3 py-2 text-sm text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition" title="Réinitialiser">
+        ↺
+      </button>
+    </div>
+  </div>
+
+  <!-- Grille des cartes d'offres -->
+  @if (offres.length === 0) {
+    <div class="bg-white rounded-xl border border-slate-200 p-12 text-center">
+      <p class="text-slate-500 font-medium">Aucune offre de stage ne correspond à vos critères de recherche.</p>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (offre of offres; track offre.id) {
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold tracking-wide"
+                    [ngClass]="{
+                      'bg-purple-100 text-purple-700': offre.typeStage === 'PFE',
+                      'bg-sky-100 text-sky-700': offre.typeStage === 'PERFECTIONNEMENT',
+                      'bg-emerald-100 text-emerald-700': offre.typeStage === 'INITIATION'
+                    }">
+                {{ offre.typeStage }}
+              </span>
+              <span class="text-xs text-slate-400 font-medium">
+                ⏱ {{ offre.dureeMois }} mois
+              </span>
+            </div>
+
+            <h3 class="text-lg font-bold text-slate-900 mb-1 line-clamp-2">{{ offre.titre }}</h3>
+            <p class="text-sm font-semibold text-blue-600 mb-3">
+              🏢 {{ offre.entreprise.nomEntreprise }} • <span class="text-slate-500 font-normal">📍 {{ offre.ville }}</span>
+            </p>
+
+            <p class="text-sm text-slate-600 mb-4 line-clamp-3">
+              {{ offre.description }}
+            </p>
+
+            <!-- Badges technologies -->
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              @for (tech of getTechList(offre.technologies); track tech) {
+                <span class="px-2.5 py-0.5 bg-slate-100 text-slate-700 rounded-full text-xs font-medium">
+                  {{ tech }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-400">
+              Expire le {{ offre.dateExpiration | date:'dd/MM/yyyy' }}
+            </span>
+
+            @if (!authService.isAuthenticated() || authService.userRole() === 'ROLE_ETUDIANT') {
+              <button (click)="openPostulerModal(offre)"
+                      class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">
+                Postuler →
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+}
+
+<!-- VUE 2 : HISTORIQUE DES CANDIDATURES ÉTUDIANT -->
+@if (activeTab === 'MES_CANDIDATURES' && authService.userRole() === 'ROLE_ETUDIANT') {
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="p-6 border-b border-slate-200">
+      <h2 class="text-lg font-bold text-slate-900">Suivi de mes candidatures</h2>
+      <p class="text-sm text-slate-500">Consultez l'état de vos demandes et vos dates de soutenance éventuelles.</p>
+    </div>
+
+    @if (mesCandidatures.length === 0) {
+      <div class="p-10 text-center text-slate-500 text-sm">
+        Vous n'avez pas encore postulé à une offre de stage.
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+              <th class="py-3.5 px-6">Offre & Entreprise</th>
+              <th class="py-3.5 px-6">Date</th>
+              <th class="py-3.5 px-6">Statut</th>
+              <th class="py-3.5 px-6">Soutenance PFE</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-sm">
+            @for (cand of mesCandidatures; track cand.id) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-4 px-6">
+                  <p class="font-semibold text-slate-900">{{ cand.offre.titre }}</p>
+                  <p class="text-xs text-slate-500">{{ cand.offre.entreprise.nomEntreprise }} • {{ cand.offre.ville }}</p>
+                </td>
+                <td class="py-4 px-6 text-slate-600">
+                  {{ cand.datePostulation | date:'dd/MM/yyyy' }}
+                </td>
+                <td class="py-4 px-6">
+                  <span class="px-3 py-1 rounded-full text-xs font-semibold"
+                        [ngClass]="{
+                          'bg-amber-100 text-amber-800': cand.statut === 'EN_ATTENTE',
+                          'bg-blue-100 text-blue-800': cand.statut === 'ENTRETIEN',
+                          'bg-emerald-100 text-emerald-800': cand.statut === 'ACCEPTEE',
+                          'bg-red-100 text-red-800': cand.statut === 'REFUSEE'
+                        }">
+                    {{ cand.statut.replace('_', ' ') }}
+                  </span>
+                </td>
+                <td class="py-4 px-6">
+                  @if (cand.soutenance) {
+                    <div class="text-xs bg-indigo-50 text-indigo-800 p-2 rounded-lg border border-indigo-100">
+                      <p class="font-semibold">📅 {{ cand.soutenance.dateSoutenance | date:'dd/MM/yyyy HH:mm' }}</p>
+                      <p>Salle : {{ cand.soutenance.salle }} • Jury : {{ cand.soutenance.jury }}</p>
+                      @if (cand.soutenance.noteFinale !== null && cand.soutenance.noteFinale !== undefined) {
+                        <p class="font-bold text-emerald-700 mt-1">Note finale : {{ cand.soutenance.noteFinale }}/20</p>
+                      }
+                    </div>
+                  } @else {
+                    <span class="text-xs text-slate-400">Non planifiée</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}
+
+<!-- MODAL DE POSTULATION (AVEC UPLOAD CV PDF) -->
+@if (selectedOffre) {
+  <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Postuler à l'offre</h3>
+          <p class="text-sm text-blue-600 font-medium">{{ selectedOffre.titre }}</p>
+        </div>
+        <button (click)="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">×</button>
+      </div>
+
+      @if (feedbackMessage) {
+        <div class="mb-4 p-3 rounded-lg text-sm font-medium"
+             [ngClass]="feedbackType === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'">
+          {{ feedbackMessage }}
+        </div>
+      }
+
+      <form [formGroup]="candidatureForm" (ngSubmit)="submitCandidature()" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Lettre de motivation *</label>
+          <textarea formControlName="lettreMotivation" rows="4"
+                    placeholder="Expliquez brièvement votre motivation et vos compétences clés (min. 20 caractères)..."
+                    class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Votre CV (Format PDF uniquement) *</label>
+          <input type="file" accept="application/pdf" (change)="onFileSelected($event)"
+                 class="w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+          <p class="text-xs text-slate-400 mt-1">Si vous avez déjà téléversé un CV lors d'une précédente candidature, il sera réutilisé automatiquement.</p>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3">
+          <button type="button" (click)="closeModal()"
+                  class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
+            Annuler
+          </button>
+          <button type="submit" [disabled]="candidatureForm.invalid || isSubmitting"
+                  class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg shadow-sm">
+            {{ isSubmitting ? 'Envoi...' : 'Envoyer ma candidature' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
