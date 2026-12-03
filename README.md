@@ -1,4 +1,4 @@
-# StageLink — Plateforme Web de Gestion des Stages et Soutenances
+# StageLink : Plateforme Web de Gestion des Stages et Soutenances
 
 Application web full-stack permettant de centraliser et simplifier la gestion des stages (Initiation, PFA, PFE), le suivi des candidatures et l'organisation des soutenances au sein d'une formation d'ingénieurs.
 
